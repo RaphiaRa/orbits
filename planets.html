@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <head>
+        <title>Planets</title>
+    </head>
+</html>
+<body>
+    <canvas id="myCanvas"  style="border:2px solid"></canvas>
+</body>
+<script type="module">
+    import { Renderer } from "./renderer.js";
+    import { Simulation } from "./simulation.js";
+    let canvas = document.getElementById("myCanvas");
+    canvas.width = window.innerWidth - 20;
+    canvas.height = window.innerHeight - 100;
+    let ctx = canvas.getContext("2d");
+    let renderer = new Renderer(ctx);
+    let simulation = new Simulation(renderer);
+    simulation.start();
+</script>

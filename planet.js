@@ -1,0 +1,50 @@
+import {Renderer, Ball} from './renderer.js';
+
+function volumeToRadius(v) {
+    return Math.cbrt((v * 3) / (4 * Math.PI));
+}
+
+export class Planet {
+    constructor(q, v, m) {
+        this.q_ = q;
+        this.p_ = v.mul(m);
+        this.m_ = m;
+        this.release_ = false;
+        this.ball = new Ball(q.x, q.y, volumeToRadius(m), 'red');
+    }
+
+    set q(q) {
+        this.q_ = q;
+        this.ball.x = q.x;
+        this.ball.y = q.y;
+    }
+
+    get q() {
+        return this.q_;
+    }
+
+    set p(p) {
+        this.p_ = p;
+    }
+
+    get p() {
+        return this.p_;
+    }
+
+    set m(m) {
+        this.m_ = m;
+        this.ball.radius = volumeToRadius(m);
+    }
+
+    get m() {
+        return this.m_;
+    }
+
+    set release(release) {
+        this.release_ = release;
+    }
+
+    get release() {
+        return this.release_;
+    }
+}
