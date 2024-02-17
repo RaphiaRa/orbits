@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<head>
+    <title>Planets</title>
+</head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gl-matrix/2.8.1/gl-matrix-min.js"
+    integrity="sha512-zhHQR0/H5SEBL3Wn6yYSaTTZej12z0hVZKOv3TwCUXT1z5qeqGcXJLLrbERYRScEDDpYIJhPC1fk31gqR783iQ=="
+    crossorigin="anonymous" defer></script>
+
+</html>
+
+<body>
+    <!--- Set mass of created planets via slider --->
+    <p style="float: left; margin: 10px; padding-right: 100px;">Mass: <span id="massValue">10</span></p>
+    <input style="float: left; margin: 10px" type="range" min="1" max="120" value="1" class="slider" id="massSlider">
+    <p>Control: Left click / touch and drag to create planet, right click / double touch to move camera, scroll to zoom
+    </p>
+    <canvas id="myCanvas" style="border:2px solid"></canvas>
+</body>
+<script type="module">
+    import { Renderer } from "./renderer.js";
+    import { Simulation } from "./simulation.js";
+    let canvas = document.getElementById("myCanvas");
+    canvas.width = window.innerWidth - 20;
+    canvas.height = window.innerHeight - 100;
+    let ctx = canvas.getContext("webgl2");
+    let renderer = new Renderer(ctx);
+    let simulation = new Simulation(renderer);
+    let listeners = [
+        { event: "mousedown", handler: (e) => { simulation.onMouseDown(e) } },
+        { event: "mouseup", handler: (e) => { simulation.onMouseUp(e) } },
+        { event: "wheel", handler: (e) => { event.preventDefault(); simulation.onScroll(e); } },
+        { event: "contextmenu", handler: (e) => { e.preventDefault(); } },
+        { event: "mousemove", handler: (e) => { simulation.onMouseMove(e); } },
+        { event: "touchstart", handler: (e) => { e.preventDefault(); simulation.onTouchStart(e); } },
+        { event: "touchmove", handler: (e) => { e.preventDefault(); simulation.onTouchMove(e); } },
+        { event: "touchend", handler: (e) => { e.preventDefault(); simulation.onTouchEnd(e); } },
+        { event: "keydown", handler: (e) => { simulation.onKeyDown(e); } },
+    ];
+    // make canvas focusable
+    canvas.tabIndex = 1000;
+    listeners.forEach((l, _) => {
+        canvas.addEventListener(l.event, l.handler);
+    });
+    let massSlider = document.getElementById("massSlider");
+    massSlider.oninput = function () {
+        let value = Math.floor(Math.pow(1.1, this.value));
+        document.getElementById("massValue").innerHTML = value;
+        simulation.setMass(parseInt(value));
+    }
+    simulation.start();
+</script>

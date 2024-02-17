@@ -1,16 +1,21 @@
-import {Renderer, Ball} from './renderer.js';
+import { Vector2dMul } from './math.js';
+import { Ball, BallType } from './renderer.js';
 
 function volumeToRadius(v) {
     return Math.cbrt((v * 3) / (4 * Math.PI));
 }
 
-export class Planet {
+export class Body {
     constructor(q, v, m) {
         this.q_ = q;
-        this.p_ = v.mul(m);
+        this.p_ = Vector2dMul(v, m);
         this.m_ = m;
         this.release_ = false;
-        this.ball = new Ball(q.x, q.y, volumeToRadius(m), 'red');
+        if (m >= 1e4) {
+            this.ball = new Ball(q.x, q.y, volumeToRadius(m), BallType.Star);
+        } else {
+            this.ball = new Ball(q.x, q.y, volumeToRadius(m), BallType.Planet);
+        }
     }
 
     set q(q) {
@@ -34,6 +39,9 @@ export class Planet {
     set m(m) {
         this.m_ = m;
         this.ball.radius = volumeToRadius(m);
+        if (m >= 1e4) {
+            this.ball.type = BallType.Star;
+        }
     }
 
     get m() {
@@ -46,5 +54,13 @@ export class Planet {
 
     get release() {
         return this.release_;
+    }
+
+    set type(type) {
+        this.ball.type = type;
+    }
+
+    get type() {
+        return this.ball.type;
     }
 }

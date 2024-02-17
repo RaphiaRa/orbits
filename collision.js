@@ -1,4 +1,4 @@
-import { Planet } from "./planet.js";
+import { Vector2dAdd, Vector2dLength, Vector2dSub } from "./math.js";
 
 export class CollisionDetector {
     constructor() {
@@ -6,16 +6,21 @@ export class CollisionDetector {
     }
 
     resolveCollisions(a, b) {
-            let m = a.m + b.m;
-            let q = a.m > b.m ? a.q : b.q;
-            let p = a.p.add(b.p);
-            a.q = q;
+        let m = a.m + b.m;
+        let p = Vector2dAdd(a.p, b.p);
+        if (a.m > b.m) {
             a.p = p;
             a.m = m;
             b.release = true;
+        } else {
+            b.p = p;
+            b.m = m;
+            a.release = true;
+        }
     }
 
     detectCollisions(planets) {
+        // Slow but sufficient for now
         this.collisions = [];
         for (let i = 0; i < planets.length; i++) {
             for (let j = i + 1; j < planets.length; j++) {
@@ -30,8 +35,8 @@ export class CollisionDetector {
         if (a.release || b.release) {
             return false;
         }
-        let r = a.q.sub(b.q);
-        let d = r.length();
+        let r = Vector2dSub(a.q, b.q);
+        let d = Vector2dLength(r);
         return d < a.ball.radius + b.ball.radius;
     }
 }

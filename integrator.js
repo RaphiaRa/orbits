@@ -1,4 +1,6 @@
-import { Vector2d } from './math.js';
+import { Vector2dAdd, Vector2dMul, Vector2dSelfDot, Vector2dSub, Vector2dZero } from './math.js';
+
+// simple symplectic integrator
 
 export class Integrator {
     constructor() {
@@ -7,39 +9,38 @@ export class Integrator {
     }
 
     integrate_step(planets, delta) {
+        // half step
+        for (let i = 0; i < planets.length; ++i) {
+            // Derivative of the kinetic energy
+            let dVp = Vector2dMul(planets[i].p, 1.0 / planets[i].m);
+            planets[i].q = Vector2dAdd(planets[i].q, Vector2dMul(dVp, delta/2));
+        }
+
         // Derivative of the potential energy
-        let dUq = [];
-        for (let i = 0; i < planets.length; ++i) {
-            dUq.push(Vector2d.zero());
-        }
-        for (let i = 0; i < planets.length; ++i) {
-            for (let j = i + 1; j < planets.length; ++j) {
-                let dl = (this.G * planets[i].m * planets[j].m) / Math.pow(planets[j].q.sub(planets[i].q).length(), 3);
-                let diff = planets[j].q.sub(planets[i].q);
-                dUq[i] = dUq[i].sub(diff.mul(dl))
-                dUq[j] = dUq[j].add(diff.mul(dl))
+        let dUq = Array(planets.length).fill(Vector2dZero);
+        for (let i = 0; i < dUq.length; ++i) {
+            for (let j = i + 1; j < dUq.length ; ++j) {
+                let dq = Vector2dSub(planets[j].q, planets[i].q);
+                let qDot = Vector2dSelfDot(dq)
+                let dl = (this.G * planets[i].m * planets[j].m) / (qDot * Math.sqrt(qDot));
+                dUq[i] = Vector2dSub(dUq[i], Vector2dMul(dq, dl));
+                dUq[j] = Vector2dAdd(dUq[j], Vector2dMul(dq, dl));
             }
-
-            // Integrate the impulse
-            planets[i].p = planets[i].p.sub(dUq[i].mul(delta));
+            planets[i].p = Vector2dSub(planets[i].p, Vector2dMul(dUq[i], delta));
         }
 
-        // Derivative of the kinetic energy
-        let dVp = [];
         for (let i = 0; i < planets.length; ++i) {
-            dVp.push(Vector2d.zero());
-            dVp[i] = dVp[i].add(planets[i].p.mul(1.0 / planets[i].m));
-
-            // Integrate the position
-            planets[i].q = planets[i].q.add(dVp[i].mul(delta));
+            // Derivative of the kinetic energy
+            let dVp = Vector2dMul(planets[i].p, 1.0 / planets[i].m);
+            planets[i].q = Vector2dAdd(planets[i].q, Vector2dMul(dVp, delta/2));
         }
     }
 
     integrate(planets, delta) {
         this.delta_residue += delta;
-        while (this.delta_residue > 0.001) {
-            this.integrate_step(planets, 0.001);
-            this.delta_residue -= 0.001;
+        while (this.delta_residue > 0.1) {
+            this.integrate_step(planets, 0.1);
+            this.delta_residue -= 0.1;
         }
     }
 
