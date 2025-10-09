@@ -114,17 +114,18 @@ export class Simulation {
   }
 
   onTouchStart(e) {
+    const bcr = e.target.getBoundingClientRect();
     if (e.touches.length === 1) {
-      this.touchBegin = [e.touches[0].offsetX, e.touches[0].offsetY];
+      this.touchBegin = [e.touches[0].clientX - bcr.x, e.touches[0].clientY - bcr.y];
     } else if (e.touches.length === 2) {
       this.touchBegin = null; // reset single touch
       let first = this.camera.canvasToWorldPoint(
-        e.touches[0].offsetX,
-        e.touches[0].offsetY,
+        e.touches[0].clientX - bcr.x,
+        e.touches[0].clientY - bcr.y,
       );
       let second = this.camera.canvasToWorldPoint(
-        e.touches[1].offsetX,
-        e.touches[1].offsetY,
+        e.touches[1].clientX - bcr.x,
+        e.touches[1].clientY - bcr.y,
       );
       this.doubleTouchBeginWorld = [first, second];
     }
@@ -154,16 +155,17 @@ export class Simulation {
   }
 
   onTouchMove(e) {
+    const bcr = e.target.getBoundingClientRect();
     if (e.touches.length === 1) {
-      this.lastTouch = [e.touches[0].offsetX, e.touches[0].offsetY];
+      this.lastTouch = [e.touches[0].clientX - bcr.x, e.touches[0].clientY - bcr.y];
     } else if (e.touches.length === 2) {
       let firstTouchWorld = this.camera.canvasToWorldPoint(
-        e.touches[0].offsetX,
-        e.touches[0].offsetY,
+        e.touches[0].clientX - bcr.x,
+        e.touches[0].clientY - bcr.y,
       );
       let secondTouchWorld = this.camera.canvasToWorldPoint(
-        e.touches[1].offsetX,
-        e.touches[1].offsetY,
+        e.touches[1].clientX - bcr.x,
+        e.touches[1].clientY - bcr.y,
       );
       let firstTouchBeginWorld = this.doubleTouchBeginWorld[0];
       let secondTouchBeginWorld = this.doubleTouchBeginWorld[1];
