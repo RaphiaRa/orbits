@@ -7,14 +7,6 @@ function polarToCartesian(theta, phi) {
   return [x, y, z];
 }
 
-function verticesAreClose(v0, v1) {
-  let vec0 = math.Vector3d(v0[0], v0[1], v0[2]);
-  let vec1 = math.Vector3d(v1[0], v1[1], v1[2]);
-  let diff = math.Vector3dSub(vec0, vec1);
-  let d = math.Vector3dLength(diff);
-  return d < 0.0001;
-}
-
 function normalizeVertex(v) {
   let vec = math.Vector3d(v[0], v[1], v[2]);
   let n = math.Vector3dNormalize(vec);
