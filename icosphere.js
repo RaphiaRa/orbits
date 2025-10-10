@@ -38,7 +38,10 @@ class Icosphere {
   }
 
   setupVertices() {
-    // top
+    // we create a simple icosphere made of 
+    // a single vertice at the north and south pole
+    // as well as 5 longitudinal vertices 
+    // on 2 latitude levels
     let vertices = [];
     const top = polarToCartesian(0, Math.PI / 2);
     const bottom = polarToCartesian(0, -Math.PI / 2);
@@ -73,8 +76,10 @@ class Icosphere {
 
   subdivide() {
     let newVertices = [];
+    // we iterate over all triangles and
+    // subdivide each triangles along it's edges
+    // to create 4 new triangles (replacing the original one)
     for (let i = 0; i < this.vertices.length; i += 3) {
-      // get the indices of the triangle
       let v0 = this.vertices[i + 0];
       let v1 = this.vertices[i + 1];
       let v2 = this.vertices[i + 2];
