@@ -2,9 +2,14 @@ import {
   Vector2d,
   Vector2dZero,
   Vector2dSub,
+  Vector2dAdd,
   Vector2dMul,
-  Vector2dNormalize,
   Vector2dLength,
+  Vector3d,
+  Vector3dSub,
+  Vector3dAdd,
+  Vector3dMul,
+  Vector3dLength,
 } from "./math.js";
 
 import { Integrator } from "./integrator.js";
@@ -97,19 +102,22 @@ export class App {
 
   onScroll(e) {
     let pos = this.camera.canvasToWorldPoint(e.offsetX, e.offsetY);
-    let cameraPos = Vector2d(this.camera.x, this.camera.y);
-    let direction = Vector2dNormalize(
-      Vector2dSub(Vector2d(pos[0], pos[1]), cameraPos),
-    );
-    if (e.deltaY > 0) {
+    let cameraPos = Vector3d(this.camera.x, this.camera.y, this.camera.z);
+    const path = Vector3dSub(Vector3d(pos[0], pos[1], 0.0), cameraPos);
+    const distance = Vector3dLength(path);
+    const factor = distance / 10.0;
+    if (factor < 1.0)
+      factor = 1.0;
+    const direction = Vector3dMul(path, factor / distance);
+    if (e.deltaY < 0) {
       if (this.camera.z > 50) {
-        this.camera.translate(-direction.x * 1, -direction.y * 1, 10);
-        if (this.camera.z > 50) {
+        this.camera.translate(direction.x, direction.y, direction.z);
+        if (this.camera.z < 50) {
           this.camera.z = 50;
         }
       }
     } else {
-      this.camera.translate(0, 0, -10);
+      this.camera.translate(0, 0, 10);
     }
   }
 
@@ -131,7 +139,7 @@ export class App {
     }
   }
 
-  onTouchEnd(e) {
+  onTouchEnd(_) {
     if (this.touchBegin) {
       let lastTouchWorld = this.camera.canvasToWorldPoint(
         this.lastTouch[0],
@@ -151,6 +159,7 @@ export class App {
         new Body(Vector2d(touchBeginWorld[0], touchBeginWorld[1]), v, m),
       );
       this.touchBegin = null;
+      this.lastTouch = null;
     }
   }
 
@@ -169,10 +178,14 @@ export class App {
       );
       let firstTouchBeginWorld = this.doubleTouchBeginWorld[0];
       let secondTouchBeginWorld = this.doubleTouchBeginWorld[1];
-      let v = Vector2dSub(
-        Vector2d(firstTouchWorld[0], firstTouchWorld[1]),
+      const mBegin = Vector2dMul(Vector2dAdd(
         Vector2d(firstTouchBeginWorld[0], firstTouchBeginWorld[1]),
-      );
+        Vector2d(secondTouchBeginWorld[0], secondTouchBeginWorld[1]),
+      ), 0.5);
+      const mEnd = Vector2dMul(Vector2dAdd(
+        Vector2d(firstTouchWorld[0], firstTouchWorld[1]),
+        Vector2d(secondTouchWorld[0], secondTouchWorld[1]),
+      ), 0.5);
       let dist1 = Vector2dLength(
         Vector2dSub(
           Vector2d(secondTouchBeginWorld[0], secondTouchBeginWorld[1]),
@@ -185,9 +198,23 @@ export class App {
           Vector2d(firstTouchWorld[0], firstTouchWorld[1]),
         ),
       );
-      let scale = dist2 / dist1;
-      let z = -(1.0 - scale) * 10;
-      this.camera.translate(v.x, v.y, z);
+      let scale = dist1 / dist2;
+      if (scale > 0.9 && scale < 1.1) {
+        scale = 1.0;
+      }
+      const mv = Vector2dSub(mBegin, mEnd);
+      const cameraPos = Vector3d(this.camera.x, this.camera.y, this.camera.z);
+      const path = Vector3dSub(Vector3d(mBegin.x, mBegin.y, 0.0), cameraPos);
+      const distance = Vector3dLength(path);
+      let dfactor = distance / 10.0;
+      if (dfactor < 1.0)
+        dfactor = 1.0;
+      const factor = (1.0 - scale) * dfactor;
+      const direction = Vector3dMul(path, factor / distance);
+      const v = Vector3dAdd(Vector3d(mv.x, mv.y, 0), direction);
+      if (v.z >= 0.0 || this.camera.z > 50) {
+        this.camera.translate(v.x, v.y, v.z);
+      }
     }
   }
 
@@ -242,7 +269,6 @@ export class App {
   }
 
   start() {
-    this.addBody(new Body(Vector2d(400.0, 50.0), Vector2d(4.8, 0.3), 1000));
     this.addBody(new Body(Vector2d(400.0, 300.0), Vector2dZero, 10000.0));
     window.requestAnimationFrame(this.step.bind(this));
   }

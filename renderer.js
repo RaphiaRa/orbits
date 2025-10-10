@@ -158,7 +158,7 @@ export class Camera {
   }
 
   translate(x, y, z) {
-    mat4.translate(this.viewMatrix, this.viewMatrix, [x, y, z]);
+    mat4.translate(this.viewMatrix, this.viewMatrix, [-x, -y, -z]);
   }
 
   get projectionViewMatrix() {
