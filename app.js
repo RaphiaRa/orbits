@@ -42,12 +42,6 @@ export class App {
   onMouseDown(e) {
     if (e.button === 0) {
       this.leftMouseDown = [e.offsetX, e.offsetY];
-    } else if (e.button === 2) {
-      this.rightMouseDown = [e.offsetX, e.offsetY];
-      this.lastMousePosWorld = this.camera.canvasToWorldPoint(
-        e.offsetX,
-        e.offsetY,
-      );
     }
   }
 
@@ -71,33 +65,11 @@ export class App {
         new Body(Vector2d(leftMouseDownWorld[0], leftMouseDownWorld[1]), v, m),
       );
       this.leftMouseDown = null;
-    } else if (e.button === 2) {
-      this.rightMouseDown = null;
     }
   }
 
-  onMouseMove(e) {
-    if (this.rightMouseDown) {
-      let mousePosWorld = this.camera.canvasToWorldPoint(e.offsetX, e.offsetY);
-      let delta = Vector2dSub(
-        Vector2d(mousePosWorld[0], mousePosWorld[1]),
-        Vector2d(this.lastMousePosWorld[0], this.lastMousePosWorld[1]),
-      );
-      this.camera.translate(delta.x, delta.y, 0);
-    }
-  }
-
-  onRightMouseDown(e) {
-    this.rightClicked = [e.offsetX, e.offsetY];
-  }
-
-  onRightMouseUp(e) {
-    let rightClicked = [e.offsetX, e.offsetY];
-    let v = Vector2dSub(
-      Vector2d(rightClicked[0], rightClicked[1]),
-      Vector2d(this.rightClicked[0], this.rightClicked[1]),
-    );
-    this.camera.translate(v.x, v.y, 0);
+  onMouseMove(_) {
+      // nothing for now
   }
 
   onScroll(e) {
@@ -112,9 +84,6 @@ export class App {
     if (e.deltaY < 0) {
       if (this.camera.z > 50) {
         this.camera.translate(direction.x, direction.y, direction.z);
-        if (this.camera.z < 50) {
-          this.camera.z = 50;
-        }
       }
     } else {
       this.camera.translate(0, 0, 10);

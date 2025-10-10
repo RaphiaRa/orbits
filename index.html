@@ -14,7 +14,7 @@
 <body>
     <!--- Set mass of created planets via slider --->
     <p style="margin-bottom: 0.1em;">
-        Controls: left-click/touch and drag to create planet, right-click/double-touch to move camera, scroll to zoom
+        Controls: left-click/touch and drag to create planet, arrow-keys/double-touch to move camera, scroll to zoom
     </p>
     <p style="float: left; margin: 0px; margin-bottom:0.25em; min-width: 5.5em;">
         Mass: <span id="massValue">10</span>
@@ -22,7 +22,7 @@
     <input style="float: left; margin-bottom:0.25em;" type="range" min="1" max="120" value="25" class="slider"
         id="massSlider">
     </input>
-    <canvas id="myCanvas" style="border:2px solid"></canvas>
+    <canvas id="myCanvas" style="border:2px solid; user-select: none"></canvas>
 </body>
 <script type="module">
     import { Renderer } from "./renderer.js";
