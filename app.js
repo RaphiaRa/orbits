@@ -11,7 +11,7 @@ import { Integrator } from "./integrator.js";
 import { Body } from "./body.js";
 import { CollisionDetector } from "./collision.js";
 
-export class Simulation {
+export class App {
   constructor(renderer) {
     this.camera = renderer.getCamera();
     this.renderer = renderer;

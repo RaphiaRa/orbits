@@ -21,23 +21,23 @@
 </body>
 <script type="module">
     import { Renderer } from "./renderer.js";
-    import { Simulation } from "./simulation.js";
+    import { App } from "./app.js";
     let canvas = document.getElementById("myCanvas");
     canvas.width = window.innerWidth - 20;
     canvas.height = window.innerHeight - 100;
     let ctx = canvas.getContext("webgl2");
     let renderer = new Renderer(ctx);
-    let simulation = new Simulation(renderer);
+    let app = new App(renderer);
     let listeners = [
-        { event: "mousedown", handler: (e) => { simulation.onMouseDown(e) } },
-        { event: "mouseup", handler: (e) => { simulation.onMouseUp(e) } },
-        { event: "wheel", handler: (e) => { event.preventDefault(); simulation.onScroll(e); } },
+        { event: "mousedown", handler: (e) => { app.onMouseDown(e) } },
+        { event: "mouseup", handler: (e) => { app.onMouseUp(e) } },
+        { event: "wheel", handler: (e) => { event.preventDefault(); app.onScroll(e); } },
         { event: "contextmenu", handler: (e) => { e.preventDefault(); } },
-        { event: "mousemove", handler: (e) => { simulation.onMouseMove(e); } },
-        { event: "touchstart", handler: (e) => { e.preventDefault(); simulation.onTouchStart(e); } },
-        { event: "touchmove", handler: (e) => { e.preventDefault(); simulation.onTouchMove(e); } },
-        { event: "touchend", handler: (e) => { e.preventDefault(); simulation.onTouchEnd(e); } },
-        { event: "keydown", handler: (e) => { simulation.onKeyDown(e); } },
+        { event: "mousemove", handler: (e) => { app.onMouseMove(e); } },
+        { event: "touchstart", handler: (e) => { e.preventDefault(); app.onTouchStart(e); } },
+        { event: "touchmove", handler: (e) => { e.preventDefault(); app.onTouchMove(e); } },
+        { event: "touchend", handler: (e) => { e.preventDefault(); app.onTouchEnd(e); } },
+        { event: "keydown", handler: (e) => { app.onKeyDown(e); } },
     ];
     // make canvas focusable
     canvas.tabIndex = 1000;
@@ -48,7 +48,7 @@
     massSlider.oninput = function () {
         let value = Math.floor(Math.pow(1.1, this.value));
         document.getElementById("massValue").innerHTML = value;
-        simulation.setMass(parseInt(value));
+        app.setMass(parseInt(value));
     }
-    simulation.start();
+    app.start();
 </script>
