@@ -9,14 +9,16 @@ export class Integrator {
     }
 
     integrate_step(planets, delta) {
+        // verlet-stroemer-scheme
+
         // half step
         for (let i = 0; i < planets.length; ++i) {
-            // Derivative of the kinetic energy
+            // derivative of the kinetic energy
             let dVp = Vector2dMul(planets[i].p, 1.0 / planets[i].m);
             planets[i].q = Vector2dAdd(planets[i].q, Vector2dMul(dVp, delta/2));
         }
 
-        // Derivative of the potential energy
+        // derivative of the potential energy
         let dUq = Array(planets.length).fill(Vector2dZero);
         for (let i = 0; i < dUq.length; ++i) {
             for (let j = i + 1; j < dUq.length ; ++j) {
@@ -30,7 +32,7 @@ export class Integrator {
         }
 
         for (let i = 0; i < planets.length; ++i) {
-            // Derivative of the kinetic energy
+            // derivative of the kinetic energy
             let dVp = Vector2dMul(planets[i].p, 1.0 / planets[i].m);
             planets[i].q = Vector2dAdd(planets[i].q, Vector2dMul(dVp, delta/2));
         }
